@@ -1,0 +1,8 @@
+# Demostración privada en Cloud
+La instancia usa nube.py con Waitress y una sola base SQLite. Se ejecutó en el portal HTTP 3000 del entorno privado de Codex Cloud. El portal aplica HTTPS hacia el usuario. La dirección y el archivo de acceso quedan fuera del ZIP. El acceso termina si el entorno se detiene. No se requiere alojamiento de pago para la demostración dentro del entorno disponible.
+
+## Reproducir en un entorno privado nuevo
+Instala requirements-web.txt con Python 3.12, ejecuta python configurar.py y luego python demo.py en una carpeta nueva. Quita AZA_ADMIN_USERNAME y AZA_ADMIN_PASSWORD del archivo .env una vez creada la base. Para la demo privada deshabilita la clave de captura borrando AZA_CAPTURE_API_KEY. La simulación integrada sigue disponible. Usa exclusivamente datos de prueba. Configura la zona America/Santiago. Para copias horarias define AZA_BACKUP_DIR en un directorio protegido distinto al de imágenes. Ejecuta python nube.py solo detrás de un portal HTTPS autenticado y restringido. Para HTTP local usa el procedimiento del README. No abras el puerto 3000 directamente a Internet.
+
+## Verificación desde la cuenta del titular
+Inicia sesión, abre Administración y luego Usuarios. Crea un operador temporal con nombre único, verifica su aparición y edita el nombre visible. Recarga y comprueba el cambio. Borra solo la cuenta de prueba y confirma que desaparece. En el historial abre el detalle de la inspección 1 y comprueba la foto. Los registros de evidencias/cloud.txt se obtuvieron mediante HTTP interno desde la máquina Cloud. No incluyen validación externa de TLS ni disponibilidad una vez eliminado el entorno.

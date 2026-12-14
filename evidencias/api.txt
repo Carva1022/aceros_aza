@@ -1,0 +1,9 @@
+CA-05 sin clave 401 esperado 401
+CA-05 clave inválida 401 esperado 401
+CA-10 contenido inválido 400 esperado 400
+CA-10 petición mayor de 12 MiB 413 esperado 413
+CA-10 imagen mayor de 10 MiB 400 esperado 400
+CA-10 válida 201 esperado 201
+Verificar imagen y operador en detalle add75cc98dfc4d0ca8209dcd6c5640dc {"duplicate":false,"id":541,"image_url":"/inspections/541/image","status":"accepted"}
+
+CA-09 duplicado 200 esperado 200

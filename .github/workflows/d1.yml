@@ -1,0 +1,68 @@
+name: D1 · Desplegar base Aceros AZA
+
+on:
+  workflow_dispatch:
+    inputs:
+      accion:
+        description: "Acción a ejecutar"
+        type: choice
+        options:
+          - verificar
+          - desplegar
+        default: verificar
+  push:
+    branches: [main]
+    paths:
+      - "cloudflare/schema.d1.sql"
+      - "cloudflare/generate_seed.py"
+      - "cloudflare/deploy_d1.py"
+      - ".github/workflows/d1.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  d1:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloudflare
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias de siembra
+        run: python -m pip install "werkzeug>=3.0,<4"
+
+      - name: Generar SQL de siembra
+        if: github.event_name == 'push' || inputs.accion == 'desplegar'
+        env:
+          AZA_SEED_ADMIN_PASSWORD: ${{ secrets.AZA_SEED_ADMIN_PASSWORD }}
+        run: python generate_seed.py
+
+      - name: Verificar base D1
+        if: github.event_name == 'push' || inputs.accion == 'verificar'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          D1_DATABASE_NAME: ${{ vars.D1_DATABASE_NAME || 'aceros_aza' }}
+        run: python deploy_d1.py --verify
+
+      - name: Desplegar esquema y datos demo
+        if: github.event_name == 'push' || inputs.accion == 'desplegar'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          D1_DATABASE_NAME: ${{ vars.D1_DATABASE_NAME || 'aceros_aza' }}
+        run: python deploy_d1.py
+
+      - name: Demostrar CRUD
+        if: github.event_name == 'push' || inputs.accion == 'desplegar'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          D1_DATABASE_NAME: ${{ vars.D1_DATABASE_NAME || 'aceros_aza' }}
+        run: python crud_demo.py

@@ -1,0 +1,13 @@
+{
+  "completed": 30,
+  "elapsed_seconds": 0.08,
+  "errors": 0,
+  "finished_at": "2026-12-14T16:36:23-03:00",
+  "requested": 30,
+  "requests_per_second": 375.0,
+  "run_id": "efa4f29b05f8",
+  "saved": 30,
+  "started_at": "2026-12-14T16:36:23-03:00",
+  "status": "completed",
+  "workers": 3
+}

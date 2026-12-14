@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Inspección #{{ inspection.id }} · AZA{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">TRAZABILIDAD COMPLETA</p><h1>Inspección #{{ inspection.id }}</h1><p class="muted">{{ (inspection.inspected_at|string)[:19] }}</p></div>{% if inspection.archived_at %}<a class="button secondary" href="{{ url_for('web.retention_page') }}">Volver a Retención</a>{% else %}<a class="button secondary" href="{{ url_for('web.inspections') }}">Volver al historial</a>{% endif %}</div>
+{% if inspection.archived_at %}<div class="notice">Esta inspección está archivada en Retención desde {{ inspection.archived_at }}. Sus datos y trazabilidad se conservan.</div>{% endif %}
+<section class="detail-grid">
+  <article class="panel"><h2>Resultado</h2><dl class="details">
+    <dt>Estado</dt><dd><span class="badge {{ inspection.status }}">{{ status_label(inspection.status) }}</span></dd>
+    <dt>Medición angular</dt><dd>{{ inspection.measured_angle if inspection.measured_angle is not none else 'Sin dato' }}</dd>
+    <dt>Receta</dt><dd>{{ inspection.recipe or 'No disponible' }}</dd>
+    <dt>Tolerancia</dt><dd>{% if inspection.min_angle is not none %}{{ inspection.min_angle }}° – {{ inspection.max_angle }}°{% else %}No disponible{% endif %}</dd>
+    <dt>Material de alambrón</dt><dd>{{ inspection.wire_rod_material or '—' }}</dd>
+    <dt>Grado de alambrón</dt><dd>{{ inspection.wire_rod_grade or '—' }}</dd>
+    <dt>Lote</dt><dd>{{ inspection.lot or 'No asociado' }}{% if inspection.product %} · {{ inspection.product }}{% endif %}</dd>
+    <dt>Batch</dt><dd>{{ inspection.batch or 'No asociado' }}</dd>
+    <dt>Turno</dt><dd>{{ inspection.shift_name or '—' }}</dd>
+    <dt>Operador</dt><dd>{{ inspection.operator or 'Sistema de captura' }}</dd>
+    {% if 'traceability.read' in g.permissions %}<dt>Identificador de captura</dt><dd>{{ inspection.external_id or '—' }}</dd>{% endif %}
+  </dl>
+  {% if not inspection.archived_at and ('reports.read' in g.permissions or 'inspections.status.update' in g.permissions) %}
+  <form method="post" action="{{ url_for('web.update_inspection_status', inspection_id=inspection.id) }}" class="stack">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <label>Cambiar estado<select name="status">
+      {% for value in ['accepted','rejected','review'] %}<option value="{{ value }}" {% if inspection.status == value %}selected{% endif %}>{{ status_label(value) }}</option>{% endfor %}
+    </select></label>
+    <button class="button primary" type="submit">Guardar cambio</button>
+  </form>
+  {% endif %}
+  {% if inspection.archived_at %}
+  <p class="muted small">Restaura la inspección desde Retención para volver a editarla.</p>
+  {% elif 'retention.manage' in g.permissions %}
+  <form method="post" action="{{ url_for('web.archive_inspection', inspection_id=inspection.id) }}" data-confirm-message="¿Enviar la inspección a Retención? Se conservarán sus datos y podrás restaurarla después.">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <button class="button danger" type="submit">Enviar inspección a Retención</button>
+  </form>
+  {% endif %}
+  </article>
+  {% if inspection.image_path %}
+  <article class="panel"><h2>Imagen de inspección</h2><a href="{{ url_for('web.inspection_image', inspection_id=inspection.id) }}" target="_blank" rel="noopener"><img class="inspection-image" src="{{ url_for('web.inspection_image', inspection_id=inspection.id) }}" alt="Imagen de la inspección #{{ inspection.id }}" loading="lazy"></a>
+    {% if 'retention.manage' in g.permissions %}
+    <form method="post" action="{{ url_for('web.retire_inspection_image_route', inspection_id=inspection.id) }}" data-confirm-message="¿Enviar la imagen a Retención? Se eliminará el archivo, se conservará la inspección y se registrará la acción.">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <button class="button danger" type="submit">Enviar imagen a Retención</button>
+    </form>
+    {% endif %}
+  </article>
+  {% endif %}
+  <article class="panel"><h2>Observaciones</h2>
+    {% if observations %}<ul class="timeline">{% for item in observations %}<li><strong>{{ item.username }}</strong><span>{{ item.created_at }}</span><p>{{ item.body }}</p></li>{% endfor %}</ul>{% else %}<p class="muted">Aún no se han agregado observaciones.</p>{% endif %}
+    {% if not inspection.archived_at %}
+    <form method="post" action="{{ url_for('web.add_observation', inspection_id=inspection.id) }}" class="stack">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <label>Agregar observación<textarea name="body" rows="3" maxlength="4000" required></textarea></label>
+      <button class="button primary" type="submit">Guardar observación</button>
+    </form>
+    {% else %}<p class="muted small">Restaure la inspección para agregar observaciones.</p>{% endif %}
+  </article>
+</section>
+{% endblock %}

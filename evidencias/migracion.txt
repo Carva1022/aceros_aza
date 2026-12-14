@@ -1,0 +1,9 @@
+Antes 3.53.1
+recipe_id 3064 93.371 µs SCAN inspections
+lot_id 3064 95.293 µs SCAN inspections
+batch_id 3064 97.628 µs SCAN inspections
+Después
+recipe_id 3064 60.812 µs SEARCH inspections USING COVERING INDEX idx_inspections_recipe_id (recipe_id=?)
+lot_id 3064 62.054 µs SEARCH inspections USING COVERING INDEX idx_inspections_lot_id (lot_id=?)
+batch_id 3064 60.612 µs SEARCH inspections USING COVERING INDEX idx_inspections_batch_id (batch_id=?)
+3064 registros preservados. Integridad OK.

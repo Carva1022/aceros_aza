@@ -1,0 +1,19 @@
+{
+  "completed": 67,
+  "elapsed_seconds": 0.18,
+  "error": null,
+  "errors": 0,
+  "finished_at": "2026-12-14T18:00:41-03:00",
+  "references": {
+    "batch": "B-10",
+    "lot": "L-01",
+    "recipe": "R-01"
+  },
+  "requested": 67,
+  "requests_per_second": 372.22,
+  "run_id": "c93250ca8ad5",
+  "saved": 67,
+  "started_at": "2026-12-14T18:00:41-03:00",
+  "status": "completed",
+  "workers": 4
+}

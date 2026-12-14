@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} · AZA{% endblock %}
+{% block content %}<section class="panel narrow"><p class="eyebrow">SOLICITUD NO DISPONIBLE</p><h1>Error {{ code }}</h1><p>{{ message }}</p><a class="button secondary" href="{{ url_for('web.dashboard') if g.user else url_for('web.login') }}">Volver</a></section>{% endblock %}

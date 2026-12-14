@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Iniciar sesión · AZA{% endblock %}
+{% block content %}
+<section class="login-card">
+  <div class="brand-mark large">AZA</div>
+  <p class="eyebrow">CONTROL DE CALIDAD INDUSTRIAL</p>
+  <h1>Iniciar sesión</h1>
+  <p class="muted">Ingrese sus credenciales para consultar el sistema.</p>
+  <form method="post" class="stack" data-confirm="skip">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <label>Usuario<input name="username" autocomplete="username" required autofocus maxlength="80"></label>
+    <label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label>
+    <p class="login-attempts-hint">Máximo <strong>{{ max_attempts }} intentos fallidos</strong>. Después, la cuenta se bloquea durante <strong>{{ lock_minutes }} minutos</strong>.</p>
+    {% if login_feedback %}
+    <p class="small {{ 'bad' if 'fallidos' in login_feedback or 'bloqueada' in login_feedback else 'muted' }}" role="status" aria-live="polite">{{ login_feedback }}</p>
+    {% endif %}
+    {% if session.challenge %}<label>Verificación · ¿Cuánto es {{session.challenge[0]}} + {{session.challenge[1]}}?<input name="answer" inputmode="numeric" autocomplete="off" required></label>{% endif %}
+    <button class="button primary full" type="submit">Ingresar</button>
+  </form>
+  <p class="small muted"><a href="/recover">Recuperar acceso con código de reserva</a></p>
+</section>
+{% endblock %}

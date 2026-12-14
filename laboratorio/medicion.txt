@@ -1,0 +1,4 @@
+recipe_id 7500 1261.41 144.3 SCAN inspections SEARCH inspections USING COVERING INDEX idx_inspections_recipe_id (recipe_id=?)
+lot_id 2500 1316.99 49.55 SCAN inspections SEARCH inspections USING COVERING INDEX idx_inspections_lot_id (lot_id=?)
+batch_id 50 1384.8 2.03 SCAN inspections SEARCH inspections USING COVERING INDEX idx_inspections_batch_id (batch_id=?)
+SQLite 3.53.1 [('Aceptada', 42609), ('Rechazada', 7391)]

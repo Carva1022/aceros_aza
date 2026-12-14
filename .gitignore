@@ -1,0 +1,18 @@
+.env
+__pycache__/
+*.py[cod]
+.venv/
+data/
+.pytest_cache/
+
+.web/
+*.sqlite3*
+aza
+*.lock
+
+# Despliegue Cloudflare D1
+cloudflare/.env
+cloudflare/credenciales-demo.txt
+cloudflare/seed_*.sql
+cloudflare/_test.sqlite3
+cloudflare/__pycache__/

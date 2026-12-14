@@ -1,0 +1,10 @@
+/ 200 Resumen · AZA
+/reports 200 Indicadores · AZA
+/inspections?page=11 200 Historial de inspecciones · AZA
+/admin/users 200 Usuarios · AZA
+/admin/recipes 200 Recetas · AZA
+/admin/batches 200 Batches · AZA
+/access 200 AZA · Trazabilidad
+/events 200 Alarmas y eventos · AZA
+/simulation 200 Simulación en vivo · AZA
+/inspections/1 200 Inspección #1 · AZA

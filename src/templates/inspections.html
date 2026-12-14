@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Historial de inspecciones · AZA{% endblock %}
+{% block content %}
+<nav aria-label="Páginas">{% if page>1 %}<a href="{{ url_for('web.inspections',page=page-1,**filters) }}">Anterior</a>{% endif %} · Página {{ page }} · {% if more %}<a href="{{ url_for('web.inspections',page=page+1,**filters) }}">Siguiente</a>{% endif %}</nav>
+<div class="page-heading"><div><p class="eyebrow">TRAZABILIDAD</p><h1>Historial de inspecciones</h1><p class="muted">Filtre por periodo, lote, receta o resultado.</p></div></div>
+<section class="panel">
+  <form method="get" class="filters">
+    <label>Desde<input type="date" name="from" value="{{ filters['from'] }}"></label>
+    <label>Hasta<input type="date" name="to" value="{{ filters['to'] }}"></label>
+    <label>Lote<input name="lot" value="{{ filters.lot }}" placeholder="Código de lote"></label>
+    <label>Batch<input name="batch" value="{{ filters.batch }}" placeholder="Código de batch"></label>
+    <label>Receta<input name="recipe" value="{{ filters.recipe }}" placeholder="Nombre de receta"></label>
+    <label>Estado<select name="status"><option value="">Todos</option>{% for value in ['accepted','rejected','review'] %}<option value="{{ value }}" {% if filters.status==value %}selected{% endif %}>{{ status_label(value) }}</option>{% endfor %}</select></label>
+    <button class="button primary" type="submit">Filtrar</button><a class="button secondary" href="{{ url_for('web.inspections') }}">Limpiar</a><a class="button secondary" href="{{ url_for('web.export_inspections', **filters) }}">Exportar CSV</a>
+  </form>
+  {% if inspections %}<div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Estado</th><th>Medición</th><th>Receta</th><th>Lote</th><th>Batch</th><th>Operador</th><th></th></tr></thead><tbody>
+  {% for row in inspections %}<tr><td>{{ (row.inspected_at|string)[:19] }}</td><td><span class="badge {{ row.status }}">{{ status_label(row.status) }}</span></td><td>{{ row.measured_angle if row.measured_angle is not none else '—' }}</td><td>{{ row.recipe or '—' }}</td><td>{{ row.lot or '—' }}</td><td>{{ row.batch or '—' }}</td><td>{{ row.operator or 'Captura' }}</td><td><a href="{{ url_for('web.inspection_detail', inspection_id=row.id) }}">Trazabilidad</a></td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty">No hay inspecciones que coincidan con los filtros.</div>{% endif %}
+</section>
+{% endblock %}

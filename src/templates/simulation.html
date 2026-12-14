@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Simulación en vivo · AZA{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">PRUEBA LOCAL</p>
+    <h1>Simulación en vivo</h1>
+    <p class="muted">Genera inspecciones identificadas con el turno SIMULACION.</p>
+  </div>
+</div>
+<section class="panel simulation-panel"
+         data-status-url="{{ url_for('web.simulation_status') }}"
+         data-start-url="{{ url_for('web.start_simulation') }}"
+         data-stop-url="{{ url_for('web.stop_simulation') }}"
+         data-inspections-url="{% if 'inspections.read' in g.permissions %}{{ url_for('web.inspections') }}{% endif %}">
+  <p>Las inspecciones aceptadas se guardan en la base activa y permanecen después de detener la prueba. Al detenerla, las solicitudes que ya estén procesándose terminarán.</p>
+  <form id="simulation-form" class="form-grid">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <label>Cantidad de inspecciones
+      <input type="number" name="requests" min="1" max="10000" value="100" required>
+    </label>
+    <label>Trabajadores simultáneos
+      <input type="number" name="workers" min="1" max="64" value="4" required>
+    </label>
+    <div class="simulation-actions">
+      <button class="button primary" id="simulation-start" type="submit">Iniciar simulación</button>
+      <button class="button danger" id="simulation-stop" type="button" disabled>Detener</button>
+    </div>
+  </form>
+  <p id="simulation-error" class="notice error" role="alert" hidden></p>
+</section>
+
+<section class="stats simulation-stats" aria-live="polite">
+  <div class="stat-card"><span>Estado</span><strong id="simulation-state">Inactiva</strong></div>
+  <div class="stat-card"><span>Procesadas</span><strong id="simulation-progress">0 / 0</strong></div>
+  <div class="stat-card"><span>Guardadas</span><strong class="good" id="simulation-saved">0</strong></div>
+  <div class="stat-card"><span>Errores</span><strong class="bad" id="simulation-errors">0</strong></div>
+</section>
+<section class="panel">
+  <div class="panel-heading">
+    <h2>Avance</h2>
+    {% if 'inspections.read' in g.permissions %}
+    <a class="button secondary" href="{{ url_for('web.inspections') }}">Ver historial</a>
+    {% endif %}
+  </div>
+  <progress id="simulation-progress-bar" max="100" value="0" aria-label="Avance de la simulación"></progress>
+  <p class="muted small">La tabla muestra hasta las 20 capturas más recientes de esta ejecución.</p>
+  <div id="simulation-recent" class="table-wrap">
+    <table>
+      <thead><tr><th>Fecha</th><th>ID externo</th><th>Medición</th><th>Receta</th><th>Lote</th><th>Batch</th><th>Resultado</th><th>Detalle</th></tr></thead>
+      <tbody id="simulation-recent-rows">
+        <tr><td colspan="8" class="empty">Todavía no hay resultados.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<section class="panel">
+  <h2>Detalles de ejecución</h2>
+  <dl class="details simulation-details">
+    <dt>ID de ejecución</dt><dd id="simulation-run-id">—</dd>
+    <dt>Inicio</dt><dd id="simulation-started-at">—</dd>
+    <dt>Término</dt><dd id="simulation-finished-at">—</dd>
+    <dt>Duración</dt><dd id="simulation-duration">0 s</dd>
+    <dt>Trabajadores</dt><dd id="simulation-workers">—</dd>
+    <dt>Velocidad promedio</dt><dd id="simulation-rate">0 req/s</dd>
+    <dt>Receta</dt><dd id="simulation-recipe">—</dd>
+    <dt>Lote</dt><dd id="simulation-lot">—</dd>
+    <dt>Batch</dt><dd id="simulation-batch">—</dd>
+  </dl>
+</section>
+<script src="{{ url_for('static', filename='simulation.js', v='3') }}" defer></script>
+{% endblock %}

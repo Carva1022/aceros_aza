@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Alarmas y eventos · AZA{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">MONITOREO</p><h1>Alarmas y eventos</h1><p class="muted">Eventos recientes de validación y del proceso de inspección.</p></div></div>
+<section class="panel">{% if events %}<div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Detalle</th><th>Inspección</th></tr></thead><tbody>{% for event in events %}<tr><td>{{ local_event(event.created_at) }}</td><td>{{ event.event_type }}</td><td>{{ event.message }}</td><td>{% if event.inspection_id %}<a href="{{ url_for('web.inspection_detail', inspection_id=event.inspection_id) }}">#{{ event.inspection_id }}</a>{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty">No hay alarmas ni eventos registrados.</div>{% endif %}</section>
+{% endblock %}

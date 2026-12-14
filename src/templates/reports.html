@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Indicadores · AZA{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">ANÁLISIS DEL PROCESO</p><h1>Indicadores por turno y receta</h1><p class="muted">Agrupación diaria en el rango de fechas seleccionado.</p></div></div>
+<p id="reports-live-status" class="muted small" role="status">Actualización automática cada 5 segundos.</p>
+<section class="panel">
+  <form method="get" class="filters">
+    <label>Desde<input type="date" name="from" value="{{ filters['from'] }}"></label>
+    <label>Hasta<input type="date" name="to" value="{{ filters['to'] }}"></label>
+    <button class="button primary" type="submit">Buscar</button>
+    <a class="button secondary" href="{{ url_for('web.reports') }}">Restablecer</a>
+  </form>
+  <div id="shift-recipe-results">
+{% if trend %}
+<h2>Tendencia diaria de aprobación</h2>
+<svg viewBox="0 0 740 153" role="img" aria-label="Porcentaje diario de inspecciones aceptadas" style="width:100%;max-height:240px">
+{% for value in [0,50,100] %}<text x="0" y="{{120-value}}" font-size="13">{{value}}%</text><path d="M42 {{115-value}}H730" stroke="#c6d3db"/>{% endfor %}
+<polyline fill="none" stroke="#006966" stroke-width="2" points="{% for point in trend %}{{45+680*loop.index0/([1,trend|length-1]|max)}},{{115-point.rate}} {% endfor %}"/>
+{% for point in trend %}<circle cx="{{45+680*loop.index0/([1,trend|length-1]|max)}}" cy="{{115-point.rate}}" r="3" fill="#006966"><title>{{point.day}} · {{point.rate|round(2)}} % · {{point.n}} registros</title></circle>{% endfor %}
+<text x="44" y="143" font-size="13">{{trend[0].day}}</text>{% if trend|length>1 %}<text x="730" text-anchor="end" y="143" font-size="13">{{trend[-1].day}}</text>{% endif %}</svg>
+<p class="muted">Porcentaje sobre el total, incluidas las revisiones. Solo se grafican fechas con inspecciones.</p>
+<details><summary>Detalle diario y ángulo promedio</summary>{% for p in trend %}<p>{{p.day}} · {{p.n}} registros · {{p.rate|round(2)}} % · {{p.angle|round(2) if p.angle is number else '—'}}°</p>{% endfor %}</details>
+<h2>Comparación por lote y batch</h2><div class="table-wrap"><table><thead><tr><th>Lote</th><th>Batch</th><th>Total</th><th>Aprobación</th><th>Rechazo</th><th>En revisión</th></tr></thead><tbody>{% for b in batches %}<tr><td>{{b.lot or '—'}}</td><td>{{b.batch or '—'}}</td><td>{{b.total}}</td><td>{{(100*b.ok/b.total)|round(2)}} %</td><td>{{(100*b.bad/b.total)|round(2)}} %</td><td>{{b.total-b.ok-b.bad}}</td></tr>{% endfor %}</tbody></table></div><h2>Turno y receta</h2>{% endif %}
+  {% if metrics %}<div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Turno</th><th>Receta</th><th>Total</th><th>Aceptadas</th><th>Rechazadas</th><th>Aprobación</th><th>Rechazo</th><th>Ángulo promedio</th></tr></thead><tbody>
+  {% for row in metrics %}<tr><td>{{ row.day }}</td><td>{{ row.shift_name or '—' }}</td><td>{{ row.recipe or '—' }}</td><td>{{ row.total }}</td><td class="good">{{ row.accepted or 0 }}</td><td class="bad">{{ row.rejected or 0 }}</td><td>{{ (((row.accepted or 0) / row.total) * 100)|round(1) if row.total else 0 }}%</td><td>{{ (100*row.rejected/row.total)|round(1) }}%</td><td>{{ row.average_angle|round(3) if row.average_angle is not none else '—' }}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty">No hay inspecciones en este rango de fechas.</div>{% endif %}
+  </div>
+</section>
+<section class="panel">
+  <div class="panel-heading"><div><h2>Comparación de operadores</h2><p class="muted">Últimos 30 días, independiente del filtro superior; se incluyen solo inspecciones asociadas a un operador y se ordenan por tasa de aprobación.</p></div></div>
+  <div id="operator-results">
+  {% if operator_metrics %}<div class="table-wrap"><table><thead><tr><th>Operador</th><th>Total inspecciones</th><th>Aceptadas</th><th>Rechazadas</th><th>En revisión</th><th>Tasa de aprobación</th><th>Ángulo promedio</th></tr></thead><tbody>
+  {% for row in operator_metrics %}<tr><td>{{ row.operator }}</td><td>{{ row.total }}</td><td class="good">{{ row.accepted or 0 }}</td><td class="bad">{{ row.rejected or 0 }}</td><td>{{ row.review or 0 }}</td><td>{{ (((row.accepted or 0) / row.total) * 100)|round(1) if row.total else 0 }}%</td><td>{{ row.average_angle|round(3) if row.average_angle is not none else '—' }}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty">No hay inspecciones recientes asociadas a operadores.</div>{% endif %}
+  </div>
+</section>
+<script src="{{ url_for('static', filename='reports_live.js', v='1') }}" defer></script>
+{% endblock %}

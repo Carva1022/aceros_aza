@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Lotes · AZA{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">ADMINISTRACIÓN</p><h1>Lotes de producción</h1><p class="muted">Los lotes se mantienen para conservar la trazabilidad histórica.</p></div></div>
+<section class="panel"><h2>Registrar lote</h2><form method="post" class="form-grid"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><label>Código del lote<input name="code" maxlength="100" required></label><label>Producto<input name="product" maxlength="120"></label><button class="button primary" type="submit">Guardar lote</button></form></section>
+<section class="panel"><h2>Lotes registrados</h2>{% if rows %}<div class="table-wrap"><table><thead><tr><th>Código</th><th>Producto</th><th>Fecha de registro</th></tr></thead><tbody>{% for row in rows %}<tr><td>{{ row.code }}</td><td>{{ row.product or '—' }}</td><td>{{ row.created_at }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty">No hay lotes registrados.</div>{% endif %}</section>
+{% endblock %}

@@ -1,0 +1,4 @@
+-r requirements-web.txt
+pytest>=8
+locust>=2.30
+requests>=2.32

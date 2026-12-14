@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Roles y permisos · AZA{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">ADMINISTRACIÓN</p><h1>Roles y permisos</h1><p class="muted">Configure qué operaciones están disponibles para cada rol.</p></div></div>
+<section class="panel"><h2>Crear rol</h2><form method="post" class="stack"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><div class="form-grid"><label>Nombre<input name="name" maxlength="40" required></label><label>Descripción<input name="description" maxlength="255"></label></div><fieldset><legend>Permisos iniciales</legend><div class="check-grid">{% for permission in permissions %}<label class="check"><input type="checkbox" name="permissions" value="{{ permission.code }}"> {{ permission_labels[permission.code] }}</label>{% endfor %}</div></fieldset><button class="button primary" type="submit">Crear rol</button></form></section>
+<section class="panel">
+  <h2>Roles configurados</h2>
+  {% for role in roles %}
+  <div class="role-card">
+    <div class="role-card-header">
+      <div>
+        <strong>{{ role.name }}</strong>
+        {% if role.description %}<p class="muted">{{ role.description }}</p>{% endif %}
+      </div>
+      {% if role.name not in ['admin', 'operator', 'supervisor'] %}
+      <form method="post" action="{{ url_for('web.delete_role', role_id=role.id) }}" data-confirm-message="¿Está seguro de eliminar este rol? Solo se podrá borrar si no está asignado a usuarios.">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button class="button danger" type="submit">Eliminar rol</button>
+      </form>
+      {% endif %}
+    </div>
+    <details>
+      <summary>Configurar permisos</summary>
+      <form method="post" action="{{ url_for('web.update_role_permissions', role_id=role.id) }}" class="stack">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <fieldset>
+          <legend>Acciones permitidas</legend>
+          <div class="check-grid">
+            {% for permission in permissions %}
+            <label class="check"><input type="checkbox" name="permissions" value="{{ permission.code }}" {% if role.permissions and permission.code in role.permissions.split(',') %}checked{% endif %}> {{ permission_labels[permission.code] }}</label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <button class="button secondary" type="submit">Guardar permisos</button>
+      </form>
+    </details>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

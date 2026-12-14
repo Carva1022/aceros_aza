@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Usuarios · AZA{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">ADMINISTRACIÓN</p><h1>Usuarios y roles</h1><p class="muted">Desactive cuentas para impedir el acceso sin perder su historial. El borrado es permanente y puede quitar el nombre del operador de sus inspecciones.</p></div></div>
+<section class="panel"><h2>Buscar usuarios</h2><form method="get" class="filters"><label>Nombre<input type="search" name="q" value="{{ filters.q }}" placeholder="Buscar por nombre"></label><label>Rol<select name="role_id"><option value="">Todos</option>{% for role in roles %}<option value="{{ role.id }}"{% if filters.role_id|string == role.id|string %} selected{% endif %}>{{ role.name }}</option>{% endfor %}</select></label><button class="button primary" type="submit">Buscar</button><a class="button secondary" href="{{ url_for('web.users_page') }}">Limpiar</a></form></section>
+<section class="panel"><h2>Registrar usuario</h2><form method="post" class="form-grid"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><label>Usuario<input name="username" maxlength="80" required></label><label>Contraseña inicial<input type="password" name="password" minlength="12" required></label><label>Rol inicial<select name="role_id" required>{% for role in roles %}<option value="{{ role.id }}">{{ role.name }}</option>{% endfor %}</select></label><button class="button primary" type="submit">Crear usuario</button></form></section>
+<section class="panel"><h2>Bloqueo por intentos fallidos</h2><form method="post" action="{{ url_for('web.set_login_security') }}" class="form-grid"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><label>Intentos permitidos<input type="number" name="max_attempts" min="1" max="100" value="{{ max_attempts }}" required></label><label>Espera al bloquear (minutos)<input type="number" name="lock_minutes" min="1" max="1440" value="{{ lock_minutes }}" required></label><button class="button primary" type="submit">Guardar configuración</button></form></section>
+<section class="panel">
+  <h2>Cuentas registradas</h2>
+  {% if users %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Usuario</th><th>Rol</th><th>Intentos de acceso</th><th>Asignar rol</th><th>Restablecer contraseña</th><th>Estado y acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td>{{ user.username }} · #{{ user.id }}<form method="post" action="{{ url_for('web.edit_profile',user_id=user.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><label>Nombre visible<input name="display_name" required maxlength="80" value="{{ user.display_name or '' }}"></label><button class="button secondary small-button">Editar perfil</button></form></td>
+          <td>{{ user.roles or 'Sin rol' }}</td>
+          <td>
+            {{ user.failed_login_attempts }}/{{ max_attempts }} fallidos
+            {% if user.is_locked %}
+            <p class="small muted">Bloqueada · {{ (user.lock_seconds + 59) // 60 }} min restantes</p>
+            {% else %}
+            <p class="small muted">Restantes: {{ max_attempts - user.failed_login_attempts }}</p>
+            {% endif %}
+          </td>
+          <td>
+            <form class="inline-form" method="post" action="{{ url_for('web.assign_user_role', user_id=user.id) }}" data-confirm-message="¿Está seguro de cambiar el rol de {{ user.username }} al rol seleccionado?">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+              <select name="role_id" aria-label="Nuevo rol">
+                {% for role in roles %}<option value="{{ role.id }}"{% if user.roles == role.name %} selected{% endif %}>{{ role.name }}</option>{% endfor %}
+              </select>
+              <button class="button secondary small-button" type="submit">Asignar rol</button>
+            </form>
+          </td>
+          <td>
+            <form class="inline-form" method="post" action="{{ url_for('web.reset_user_password', user_id=user.id) }}" data-confirm-message="¿Está seguro de cambiar la contraseña de {{ user.username }}?">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+              <input type="password" name="password" minlength="12" aria-label="Nueva contraseña" placeholder="12+ caracteres" required>
+              <button class="button secondary small-button" type="submit">Cambiar</button>
+            </form>
+          </td>
+          <td>
+            <div class="user-actions">
+              <form method="post" action="{{ url_for('web.toggle_user', user_id=user.id) }}"{% if user.active %} data-confirm-message="¿Está seguro de desactivar la cuenta de {{ user.username }}?"{% endif %}>
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <button class="button {{ 'danger' if user.active else 'secondary' }} small-button" type="submit">{{ 'Desactivar' if user.active else 'Activar' }}</button>
+              </form>
+              <form method="post" action="{{ url_for('web.delete_user', user_id=user.id) }}" data-confirm-message="¿Está seguro de borrar permanentemente a {{ user.username }}? Sus inspecciones se conservarán, pero perderán el nombre del operador.">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <button class="button danger small-button" type="submit">Borrar usuario</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">No hay usuarios.</div>
+  {% endif %}
+</section>
+{% endblock %}

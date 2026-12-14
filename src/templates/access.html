@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<h1>Operadores bloqueados</h1>{% for u in rows %}<form class="panel" method="post" action="/access/{{u.id}}"><input type="hidden" name="_csrf_token" value="{{csrf_token()}}">{{u.username}} <button class="button primary">Desbloquear</button></form>{% else %}Sin bloqueos activos.{% endfor %}{% endblock %}

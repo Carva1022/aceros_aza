@@ -1,0 +1,6 @@
+*
+!Dockerfile
+!requirements-web.txt
+!src/
+!src/**
+**/__pycache__

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Resumen · AZA{% endblock %}
+{% block content %}<p role="status" id="live-msg">Consulta automática cada 5 segundos</p>
+<div class="page-heading"><div><p class="eyebrow">PANEL DE CONTROL</p><h1>Resumen de inspecciones</h1><p class="muted">Resultados históricos de todas las inspecciones, sin límite de fecha.</p></div><a class="button primary" href="{{ url_for('web.inspections') }}">Ver historial</a></div>
+<div id="current-panel">
+{% if recent %}{% set last = recent[0] %}
+<section class="panel"><h2>Última inspección · #{{last.id}} · {{last.inspected_at|string|truncate(19,true,'',0)}}</h2>
+<div class="detail-grid">
+<div>{% if last.image_path %}<img class="inspection-image" style="height:230px" alt="Captura de la inspección {{last.id}}" src="{{url_for('web.inspection_image',inspection_id=last.id)}}">{% else %}<p class="empty">Captura sin imagen</p>{% endif %}</div>
+<div><b>{{last.recipe or 'Sin receta'}} · {{last.lot or '—'}} · {{last.batch or '—'}}</b>
+{% if last.measured_angle is number %}
+<svg viewBox="0 0 320 176" style="width:100%;max-height:190px" role="img" aria-label="Ángulo de salida de {{last.measured_angle}} grados respecto de la horizontal">
+<circle cx="160" cy="88" r="76" fill="#f1f6fa" stroke="#7597a8"/>
+<path d="M75 88H245M160 8V168" stroke="#97aab5" stroke-dasharray="4 3"/>
+{% for limit in (last.min_angle,last.max_angle) if limit is number %}<path d="M160 88H236" transform="rotate({{ -1 * limit}} 160 88)" stroke="#13845c" stroke-width="2"/>{% endfor %}
+<path d="M160 88H231" stroke="#143b67" stroke-width="3" transform="rotate({{ -1 * last.measured_angle}} 160 88)"/>
+<circle cx="231" cy="88" r="4" fill="#143b67" transform="rotate({{ -1 * last.measured_angle}} 160 88)"/>
+<text x="248" y="93">0°</text></svg>
+<strong>{{last.measured_angle}}° · {{status_label(last.status)}}</strong>
+{% if last.min_angle is number %} · Límites verdes {{last.min_angle}}° a {{last.max_angle}}° · Ideal {{last.ideal if last.ideal is number else '—'}}°{% endif %}
+{% else %}Sin medición{% endif %}</div></div></section>{% endif %}
+<section class="stats">
+  <article class="stat-card"><span>Total inspecciones</span><strong>{{ summary.total or 0 }}</strong></article>
+  <article class="stat-card"><span>Aceptadas</span><strong class="good">{{ summary.accepted or 0 }}</strong></article>
+  <article class="stat-card"><span>Rechazadas</span><strong class="bad">{{ summary.rejected or 0 }}</strong></article>
+  <article class="stat-card"><span>En revisión</span><strong class="review">{{ summary.review or 0 }}</strong></article>
+  <article class="stat-card"><span>Tasa de aprobación</span><strong>{{ summary.approval_rate }}%</strong></article>
+</section>
+<section class="panel">
+  <div class="panel-heading"><div><h2>Inspecciones recientes</h2><p class="muted">Últimos registros recibidos.</p></div></div>
+  {% if recent %}<div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Estado</th><th>Ángulo</th><th>Receta</th><th>Lote / batch</th><th></th></tr></thead><tbody>
+  {% for row in recent %}<tr><td>{{ (row.inspected_at|string)[:19] }}</td><td><span class="badge {{ row.status }}">{{ status_label(row.status) }}</span></td><td>{{ row.measured_angle if row.measured_angle is not none else '—' }}</td><td>{{ row.recipe or '—' }}</td><td>{{ row.lot or '—' }} / {{ row.batch or '—' }}</td><td><a href="{{ url_for('web.inspection_detail', inspection_id=row.id) }}">Detalle</a></td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty">Aún no hay inspecciones registradas.</div>{% endif %}
+</section></div>
+<script src="{{url_for('static',filename='panel.js')}}" defer></script>
+{% endblock %}

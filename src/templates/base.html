@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}AZA · Trazabilidad{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='5') }}">
+  <script src="{{ url_for('static', filename='form_confirmations.js', v='3') }}" defer></script>
+</head>
+<body>
+  {% if g.user %}
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('web.dashboard') }}"><img src="{{ url_for('static',filename='logo-aza.png') }}" alt="AZA" style="background:white;max-height:44px;max-width:120px"><span>Monitoreo y trazabilidad</span></a>
+    <nav>
+      {% if 'inspections.read' in g.permissions %}
+      <a href="{{ url_for('web.dashboard') }}">Resumen</a>
+      <a href="{{ url_for('web.inspections') }}">Inspecciones</a>
+      {% endif %}
+      {% if 'events.read' in g.permissions %}<a href="{{ url_for('web.events_page') }}">Alarmas y eventos</a>{% endif %}
+      {% if 'reports.read' in g.permissions %}<a href="{{ url_for('web.reports') }}">Indicadores</a> <a id="access-link" href="/access">Bloqueos</a>{% endif %}
+      {% if g.permissions.intersection(['recipes.manage','lots.manage','users.manage','roles.manage','retention.manage']) %}
+      <details class="menu"><summary>Administración</summary><div class="menu-items">
+        {% if 'recipes.manage' in g.permissions %}
+        <a href="{{ url_for('web.recipes_page') }}">Recetas</a>
+        {% endif %}
+        {% if 'lots.manage' in g.permissions %}
+        <a href="{{ url_for('web.lots_page') }}">Lotes</a>
+        <a href="{{ url_for('web.batches_page') }}">Batches</a>
+        {% endif %}
+        {% if 'recipes.manage' in g.permissions and 'lots.manage' in g.permissions %}
+        <a href="{{ url_for('web.simulation_page') }}">Simulación</a>
+        {% endif %}
+        {% if 'users.manage' in g.permissions %}
+        <a href="{{ url_for('web.users_page') }}">Usuarios</a>
+        {% endif %}
+        {% if 'roles.manage' in g.permissions %}
+        <a href="{{ url_for('web.roles_page') }}">Roles y permisos</a>
+        {% endif %}
+        {% if 'retention.manage' in g.permissions %}
+        <a href="{{ url_for('web.retention_page') }}">Retención</a>
+        {% endif %}
+      </div></details>
+      {% endif %}
+    </nav>
+    <div class="account"><a href="/recovery" style="color:inherit" title="Recuperación de cuenta">{{ g.user.username }}</a><form method="post" action="{{ url_for('web.logout') }}" data-confirm="skip"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><button class="link-button" type="submit">Cerrar sesión</button></form></div>
+  </header>
+  {% endif %}
+  <main class="{% if not g.user %}auth-shell{% else %}page-shell{% endif %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<div class="notice {{ category }}">{{ message }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">Aceros AZA · v4.0 · Luciano Reyes y Felipe Carvajal <details><summary>Acerca de</summary>INACAP Santiago Centro · Monitoreo del trefilado · Apoyo visual al operador</details></footer>
+{% if 'reports.read' in g.permissions %}<script>
+async function avisar(){
+ try{
+ const r=await fetch('/access',{headers:{'X-Requested-With':'XMLHttpRequest'},cache:'no-store'});
+ if(r.redirected){location.replace('/login');return;}
+ if(!r.ok)return;
+ const n=new DOMParser().parseFromString(await r.text(),'text/html').querySelectorAll('form[action^="/access/"]').length;
+ const link=document.getElementById('access-link');
+ link.textContent='Bloqueos · '+n;
+ link.style.background=n?'#a12727':'';
+ }catch{}
+ setTimeout(avisar,5000);
+}
+avisar();
+</script>{% endif %}</body>
+</html>

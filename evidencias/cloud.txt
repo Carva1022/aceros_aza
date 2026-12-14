@@ -1,0 +1,6 @@
+Crear y leer usuario temporal mediante la interfaz HTTP: OK
+Editar perfil y verificar SQLite: OK
+540 inspecciones y 6 imágenes, panel, indicadores, página 11 y simulador: OK
+Lectura del perfil tras reiniciar Waitress: OK
+Eliminar usuario temporal y comprobar ausencia: OK
+540 inspecciones y 6 imágenes, panel, indicadores, página 11 y simulador: OK

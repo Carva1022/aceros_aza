@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block content %}
+<section class="login-card"><h1>{{'Código de reserva' if issue else 'Recuperar acceso'}}</h1>
+{% if code %}<p>Guárdelo en un lugar seguro. Solo se muestra una vez.</p><code style="overflow-wrap:anywhere">{{code}}</code>
+{% else %}<form method="post" class="stack" data-confirm="skip">
+<input type="hidden" name="_csrf_token" value="{{csrf_token()}}">
+{% if issue %}<p>El código vence en 90 días y reemplaza al anterior. Solo sirve una vez.</p>
+<label>Contraseña actual<input type="password" name="password" required></label>
+{% else %}<label>Usuario<input name="username" required></label><label>Código de reserva<input name="code" required autocomplete="off"></label>
+<label>Contraseña nueva<input type="password" autocomplete="new-password" name="password" minlength="12" maxlength="256" required></label>
+<p>Si no generó un código previamente, contacte al administrador.</p>{% endif %}
+<button class="button primary">{{'Generar' if issue else 'Cambiar contraseña'}}</button></form>{% endif %}</section>
+{% endblock %}
