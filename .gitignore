@@ -16,3 +16,8 @@ cloudflare/credenciales-demo.txt
 cloudflare/seed_*.sql
 cloudflare/_test.sqlite3
 cloudflare/__pycache__/
+
+# Despliegue AWS (credenciales y artefactos locales)
+deploy/aws/aws.env
+deploy/aws/*.pem
+deploy/aws/instance.json
